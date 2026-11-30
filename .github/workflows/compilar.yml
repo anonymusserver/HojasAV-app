@@ -17,6 +17,9 @@ jobs:
       - name: Descomprimir el proyecto
         run: mkdir -p src && base64 -d proyecto.b64 | tar -xJ -C src
 
+      - name: Logo NH
+        run: python3 extra/logo_nh.py src/HojasAV
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
