@@ -1,0 +1,48 @@
+name: Compilar APK Movil (todo dentro)
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'movil.b64', '.github/workflows/compilar_movil.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Descomprimir el proyecto
+        run: mkdir -p src && base64 -d movil.b64 | tar -xJ -C src
+
+      - name: Logo NH
+        run: python3 extra/logo_nh.py src/HojasAVMovil
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Compilar
+        working-directory: src/HojasAVMovil
+        run: gradle assembleRelease --no-daemon
+        env:
+          NUM_VERSION: ${{ github.run_number }}
+
+      - name: Preparar APK
+        run: cp src/HojasAVMovil/app/build/outputs/apk/release/app-release.apk HojasAVMovil.apk
+
+      - name: Publicar versión
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: movil-${{ github.run_number }}
+          name: Hojas AV Móvil 1.${{ github.run_number }}
+          files: HojasAVMovil.apk
+          prerelease: true

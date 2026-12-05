@@ -3,6 +3,7 @@ name: Compilar APK
 on:
   push:
     branches: [ main ]
+    paths: [ 'proyecto.b64', 'extra/logo_nh.py' ]
   workflow_dispatch:
 
 permissions:
